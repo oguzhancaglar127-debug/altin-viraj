@@ -16,7 +16,8 @@ button{background:#ff5a2b;color:#fff}:focus-visible{outline:3px solid #ffc163;ou
 <button id="k" type="button">Linki kopyala</button>
 <a href="https://www.youtube.com/@pixagorai">Nasıl yapıldığını YouTube'da izle</a></main>
 <script>
-const b=document.getElementById('k'),u=new URL('./',location.href).href;
+const b=document.getElementById('k'),oda=(new URLSearchParams(location.search).get('oda')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5),u=new URL('./',location.href).href+(oda?'?oda='+oda:'');
+if(oda)document.querySelector('p').textContent=`Arkadaşın seni yarışa çağırıyor, davet kodu ${oda}. Oyun bilgisayarda oynanıyor, linki kendine gönder ve bilgisayardan aç.`;
 b.onclick=async()=>{try{if(navigator.share){await navigator.share({title:'Altın Viraj',url:u});return;}await navigator.clipboard.writeText(u);b.textContent='Kopyalandı';}catch(e){if(e.name!=='AbortError')prompt('Linki kopyala:',u);}};
 if(navigator.share)b.textContent='Linki kendine gönder';
 </script></body></html>

@@ -2,7 +2,7 @@
 
 Tarayıcıda çalışan, tek HTML dosyalık 3D yarış oyunu. Kodu Claude Opus 5.6 yazdı, [Pixagor AI](https://www.youtube.com/@pixagorai) kanalında denendi.
 
-3 tur, 5 rakip. Oyun motoru, hazır 3D model, doku ya da ses dosyası yok: çizim için Three.js kullanılıyor, kalanı koddan çıkıyor. Takım, pilot ve sponsor adları uydurmadır.
+11 rakip, hasar, yağmur, tekrar izleme, serbest sürüş ve arkadaşlarla online yarış. Oyun motoru, hazır 3D model, doku ya da ses dosyası yok: çizim için Three.js, online yarışta bağlantı için PeerJS kullanılıyor, kalanı koddan çıkıyor. Takım, pilot ve sponsor adları uydurmadır.
 
 ## Oyna
 
@@ -16,11 +16,17 @@ Tarayıcıda çalışan, tek HTML dosyalık 3D yarış oyunu. Kodu Claude Opus 5
 | Boşluk | El freni, drift |
 | Shift | Batarya |
 | C | Kamera |
-| R | Piste dön |
+| R | Piste dön, tamir |
 | P | Duraklat |
 | M | Ses |
 
 Bilgisayar oyunudur, oyun koluyla da oynanır. Telefondan açanı `mobil.html` karşılar.
+
+## Arkadaşlarla yarış
+
+Menüden "Arkadaşlarla"yı seç, adını yaz, oda kur. Davet kodunu ya da linkini gönder. En çok 6 kişi girebilir, bot sayısını odayı kuran seçer, bot olmadan 1'e 1 de yarışılır. İsimler arabaların üstünde yazar.
+
+Oyunun kendi sunucusu yok. Oyuncular birbirini [PeerJS](https://peerjs.com)'in ücretsiz sunucusu üzerinden bulur, sonra doğrudan bağlanır. Bu yüzden aynı odadakilerin tarayıcıları birbirinin IP adresini görür. Telefon interneti ile okul ve iş yeri ağları bu bağlantıyı engelleyebilir.
 
 ## Nasıl yapıldı?
 
@@ -34,12 +40,21 @@ Bilgisayar oyunudur, oyun koluyla da oynanır. Telefondan açanı `mobil.html` k
 
 | Dosya | İçerik |
 |---|---|
-| `kaynak/main.js` | Oyun döngüsü, sürüş, rakipler, arayüz |
+| `kaynak/main.js` | Oyun döngüsü, kamera, arayüz |
+| `kaynak/fizik.js` | Lastik, süspansiyon, yere basma |
+| `kaynak/carpisma.js` | Çarpışma ve hasar |
+| `kaynak/pilot.js` | Yapay pilotlar ve sürüş yardımı |
+| `kaynak/yaris.js` | Yarış simülasyonu |
+| `kaynak/ag.js` | Davet kodlu oda, oyuncular arası bağlantı |
+| `kaynak/uzak.js` | Öteki oyuncuların araçları |
 | `kaynak/track.js` | Pist |
 | `kaynak/world.js` | Çevre, ışık, tribünler |
 | `kaynak/car.js` | Araçlar ve takımlar |
 | `kaynak/boru.js` | Görüntü efektleri |
 | `kaynak/fx.js` | Kıvılcım, duman, lastik izi |
+| `kaynak/enkaz.js` | Kopan parçalar |
+| `kaynak/yagmur.js` | Yağmur |
+| `kaynak/tekrar.js` | Yarış tekrarı |
 | `kaynak/audio.js` | Motor ve ortam sesi |
 | `mobil.html` | Telefondan girenlere gösterilen sayfa |
 
@@ -47,4 +62,4 @@ Derlemek için: `npm install && npm run derle`
 
 ## Lisans
 
-MIT. [Three.js](https://threejs.org) de MIT lisanslıdır.
+MIT. [Three.js](https://threejs.org) ve [PeerJS](https://peerjs.com) de MIT lisanslıdır.
