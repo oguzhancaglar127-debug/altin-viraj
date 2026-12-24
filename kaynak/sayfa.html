@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>if(matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches)location.replace('mobil.html');</script>
+<title>Altın Viraj</title>
+<meta name="description" content="Tarayıcıda çalışan 3D yarış oyunu. Claude Opus 5.6 yazdı, Pixagor AI denedi.">
+<style>
+:root{--k:#0c0a18;--o:#ff5a2b;--c:#fff3e2;--s:#ffc163;--t:#3fd6c4;--p:#c46bff}
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#120d1c;color:var(--c);font-family:"Avenir Next Condensed","Bahnschrift","Roboto Condensed","Arial Narrow",Arial,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.num{font-variant-numeric:tabular-nums}.hide{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none;transition:opacity .4s}#hud.off,body.nohud #hud{opacity:0}
+.pn{background:linear-gradient(90deg,rgba(12,10,24,.86),rgba(12,10,24,.66))}
+#tower{position:absolute;left:28px;top:28px;width:236px}
+#tower .h{display:flex;align-items:baseline;justify-content:space-between;padding:8px 14px 7px;background:var(--o);color:#fff;font-weight:800;font-style:italic;font-size:17px}
+#tower .h b{font-size:27px;line-height:1}
+#rows{position:relative;height:198px}
+.rw{position:absolute;left:0;right:0;height:33px;display:flex;align-items:center;gap:9px;padding:0 12px 0 0;font-weight:700;font-size:18px;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.rw i{width:30px;height:100%;display:grid;place-items:center;font-style:normal;background:rgba(255,243,226,.10);font-size:17px}.rw u{width:5px;height:19px}.rw em{margin-left:auto;font-style:normal;font-weight:600;font-size:15px;opacity:.86}
+.rw.me{background:var(--c);color:var(--k)}.rw.me i{background:rgba(12,10,24,.14)}
+#times{position:absolute;left:28px;top:276px;width:236px;padding:10px 14px 11px;font-size:16px;font-weight:600}
+#times div{display:flex;justify-content:space-between;line-height:1.42}#times .big{font-size:33px;font-weight:800;line-height:1.1;justify-content:flex-start;gap:12px;align-items:baseline}
+#dl{font-size:20px}.gd{color:#58e08a}.bd{color:#ff8a70}.pr{color:#d79bff}
+#map{position:absolute;right:28px;top:24px;width:270px;height:200px}
+#dash{position:absolute;right:34px;bottom:30px;width:330px;text-align:right}
+#rpm{display:flex;gap:4px;justify-content:flex-end;transform:skewX(-14deg);margin-bottom:8px}#rpm s{height:15px;flex:1;background:rgba(12,10,24,.55)}
+#dash .r{display:flex;justify-content:flex-end;align-items:flex-end;gap:18px;text-shadow:0 2px 14px rgba(12,10,24,.55)}
+#spd{font-size:104px;line-height:.80;font-weight:800;font-style:italic}#dash small{display:block;font-size:16px;font-weight:700;margin-top:10px;opacity:.9}
+#gear{font-size:62px;font-weight:800;width:74px;height:78px;display:grid;place-items:center;background:var(--c);color:var(--k);font-style:italic;text-shadow:none}
+#ers{height:12px;background:rgba(12,10,24,.6);margin-top:14px;transform:skewX(-14deg);overflow:hidden}#ers b{display:block;height:100%;width:100%;background:var(--t);transform-origin:right}
+#ers.on b{background:var(--s)}#el{display:flex;justify-content:space-between;font-size:15px;font-weight:700;margin-top:6px;text-shadow:0 1px 8px rgba(12,10,24,.8)}
+#msg{position:absolute;left:50%;top:15%;transform:translateX(-50%);text-align:center}
+#msg div{display:inline-block;padding:9px 26px 10px;font-size:31px;font-weight:800;font-style:italic;background:var(--c);color:var(--k);clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);animation:in .35s cubic-bezier(.2,.9,.2,1)}
+#msg div.hot{background:var(--o);color:#fff}#msg div.pur{background:#7a2fd0;color:#fff}
+@keyframes in{from{transform:translateY(-14px) scale(1.06);opacity:0}}
+#warn{position:absolute;left:50%;top:27%;transform:translateX(-50%);background:#d3200f;color:#fff;font-weight:800;font-size:28px;padding:8px 22px}
+#slip{position:absolute;left:50%;bottom:42px;transform:translateX(-50%);font-weight:800;font-style:italic;font-size:21px;color:var(--k);background:var(--t);padding:4px 18px;transition:opacity .2s;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+#lights{position:absolute;left:50%;top:9%;transform:translateX(-50%);display:flex;gap:12px;padding:13px 16px;background:rgba(8,7,14,.86)}#lights b{width:46px;height:46px;border-radius:50%;background:#2a1113}#lights b.on{background:#ff2a14;box-shadow:0 0 26px #ff2a14}
+.scr{position:fixed;inset:0;display:flex}
+#menu{background:linear-gradient(90deg,rgba(12,10,24,.88) 0,rgba(12,10,24,.62) 30%,rgba(12,10,24,0) 58%);flex-direction:column;justify-content:center;padding:4vh 0 4vh 6vw}
+h1{font-size:clamp(68px,10.4vw,168px);line-height:.93;font-weight:800;font-style:italic;letter-spacing:-.025em;margin-left:-.03em}h1 span{display:block;color:var(--o)}
+#menu p.s{font-size:21px;font-weight:600;margin:20px 0 26px;max-width:460px;line-height:1.3}
+#teams{display:grid;grid-template-columns:repeat(2,216px);gap:6px;margin-bottom:18px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:rgba(255,243,226,.10)}button:focus-visible{outline:3px solid var(--s);outline-offset:2px}
+.tm{display:flex;align-items:center;gap:11px;text-align:left;padding:8px 12px 8px 8px;font-size:18px;font-weight:700}.tm:hover{background:rgba(255,243,226,.2)}.tm.on{background:var(--c);color:var(--k)}
+.tm u{width:34px;height:26px;display:block;text-decoration:none;transform:skewX(-14deg)}
+.seg{display:flex;gap:6px;margin-bottom:22px}.seg button{width:141px;padding:8px 0;font-size:17px;font-weight:700}.seg button.on{background:var(--s);color:var(--k)}
+.go{background:var(--o);color:#fff;font-size:33px;font-weight:800;font-style:italic;padding:12px 44px 13px 34px;clip-path:polygon(0 0,100% 0,calc(100% - 20px) 100%,0 100%)}.go:hover{background:#ff7347}
+#keys{position:absolute;left:6vw;bottom:3.2vh;font-size:16px;font-weight:600;opacity:.88}#keys b{display:inline-block;background:rgba(255,243,226,.16);padding:0 7px;margin:0 4px 0 13px}#keys b:first-child{margin-left:0}
+#res,#pause{align-items:center;justify-content:center;background:rgba(12,10,24,.50)}
+.card{width:min(680px,92vw);background:rgba(12,10,24,.90);padding:30px 34px 32px}.card h2{font-size:58px;line-height:.95;font-style:italic;font-weight:800;margin-bottom:4px}.card p{font-size:19px;font-weight:600;margin-bottom:18px}
+table{width:100%;border-collapse:collapse;font-size:20px;font-weight:700;margin-bottom:24px}td{padding:7px 8px;border-top:1px solid rgba(255,243,226,.14)}td:nth-child(n+4){text-align:right}td u{display:inline-block;width:6px;height:18px;margin-right:10px;vertical-align:-3px}tr.me td{background:var(--c);color:var(--k)}
+.bt{display:flex;gap:12px}.bt button:not(.go){font-size:21px;font-weight:700;padding:0 26px}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#120d1c;font-size:30px;font-weight:800;font-style:italic;transition:opacity .6s;z-index:9}
+@media(max-height:760px){#menu p.s{margin:12px 0 14px;font-size:18px}h1{font-size:88px}.tm{padding:5px 8px}#dash{zoom:.8}#map{zoom:.8}#tower,#times{zoom:.85}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud" class="off">
+ <div id="tower"><div class="h"><span>TUR</span><b class="num" id="lap">1/3</b></div><div id="rows" class="pn"></div></div>
+ <div id="times" class="pn num"><div class="big"><span id="cur">0:00.0</span><span id="dl"></span></div><div><span>Son tur</span><span id="lst">–</span></div><div><span>En iyi</span><span id="bst">–</span></div></div>
+ <canvas id="map" width="540" height="400"></canvas>
+ <div id="dash"><div id="rpm"></div><div class="r"><div><div id="spd" class="num">0</div><small>km/sa</small></div><div id="gear">N</div></div><div id="ers"><b></b></div><div id="el"><span id="elt">BATARYA</span><span class="num" id="elp">100%</span></div></div>
+ <div id="msg"></div><div id="warn" class="hide">TERS YÖN</div><div id="slip" style="opacity:0">HAVA KORİDORU</div>
+ <div id="lights" class="hide"><b></b><b></b><b></b><b></b><b></b></div>
+</div>
+<div id="menu" class="scr"><h1>ALTIN<span>VİRAJ</span></h1><p class="s">Mercan Koyu, gün batımı. 3 tur, 5 rakip, son sıradan başlıyorsun.</p>
+ <div id="teams"></div><div class="seg" id="diff"><button data-d="0">Kolay</button><button data-d="1" class="on">Orta</button><button data-d="2">Zor</button></div>
+ <div><button class="go" id="go">YARIŞA BAŞLA</button></div>
+ <div id="keys"><b>↑ ↓ ← →</b>sür<b>Boşluk</b>el freni, drift<b>Shift</b>batarya<b>C</b>kamera<b>R</b>piste dön<b>P</b>duraklat<b>M</b>ses</div></div>
+<div id="pause" class="scr hide"><div class="card"><h2>Duraklatıldı</h2><p>Devam etmek için P tuşuna bas.</p><div class="bt"><button class="go" id="cont">DEVAM</button><button id="again2">Baştan başla</button><button id="tomenu2">Menü</button></div></div></div>
+<div id="res" class="scr hide"><div class="card"><h2 id="rt"></h2><p id="rs"></p><table class="num" id="rtb"></table><div class="bt"><button class="go" id="again">TEKRAR YARIŞ</button><button id="tomenu">Menü</button></div></div></div>
+<div id="load">Pist hazırlanıyor…</div>
+<script>/*__OYUN__*/</script></body></html>
