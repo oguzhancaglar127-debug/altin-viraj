@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Altın Viraj bilgisayarda oynanıyor</title><meta name="theme-color" content="#120d1c">
+<style>
+*{box-sizing:border-box;margin:0}body{min-height:100svh;background:#120d1c;color:#fff3e2;font-family:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif;display:flex;flex-direction:column}
+img{display:block;width:100%;height:46svh;object-fit:cover}
+main{padding:24px 24px calc(28px + env(safe-area-inset-bottom));max-width:560px;width:100%;margin:0 auto}
+h1{font-size:58px;line-height:.93;font-weight:800;font-style:italic;letter-spacing:-.02em}h1 span{color:#ff5a2b}
+p{font-size:20px;line-height:1.35;font-weight:600;margin:14px 0 22px}
+button,a{display:block;width:100%;font:inherit;font-size:20px;font-weight:800;text-align:center;text-decoration:none;border:0;padding:15px;margin-top:10px;color:#fff3e2;background:rgba(255,243,226,.12)}
+button{background:#ff5a2b;color:#fff}:focus-visible{outline:3px solid #ffc163;outline-offset:2px}
+</style></head><body>
+<img src="oyun.jpg" alt="Altın Viraj oyunundan yarış görüntüsü">
+<main><h1>ALTIN <span>VİRAJ</span></h1>
+<p>Bu oyun bilgisayarda, klavyeyle oynanıyor. Linki kendine gönder, bilgisayardan aç.</p>
+<button id="k" type="button">Linki kopyala</button>
+<a href="https://www.youtube.com/@pixagorai">Nasıl yapıldığını YouTube'da izle</a></main>
+<script>
+const b=document.getElementById('k'),u=new URL('./',location.href).href;
+b.onclick=async()=>{try{if(navigator.share){await navigator.share({title:'Altın Viraj',url:u});return;}await navigator.clipboard.writeText(u);b.textContent='Kopyalandı';}catch(e){if(e.name!=='AbortError')prompt('Linki kopyala:',u);}};
+if(navigator.share)b.textContent='Linki kendine gönder';
+</script></body></html>
