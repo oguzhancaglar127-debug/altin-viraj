@@ -25,11 +25,14 @@ export function buildAudio(){
     const gf=fil('lowpass',900);gf.connect(bus);o.grs=loop(nz,gf);
     const cf=fil('bandpass',900,.6);cf.connect(cmp);o.crowd=loop(nb,cf);
     o.riv=[0,1,2].map(i=>{const f=fil('lowpass',1500),p=ac.createStereoPanner();f.connect(p).connect(bus);const l=loop(i%2?lo:hi,f);l.f=f;l.p=p.pan;l.base=i%2?6000:10500;return l;});
+    const rf=fil('bandpass',2600,.35);rf.connect(cmp);o.rain=loop(nz,rf);
     o.nz=nz;o.bus=bus;o.ready=true;};
   o.mute=()=>{o.muted=!o.muted;if(ac)set(o.master.gain,o.muted?0:.8);return o.muted;};
   o.pause=p=>{if(ac)p?ac.suspend():ac.resume();};
   o.engine=(rpm,th,v,on,gal)=>{if(!o.ready)return;const k=Math.min(1,Math.max(0,(rpm-5200)/4200));set(o.e1.r,rpm/6000,.015);set(o.e2.r,rpm/10500,.015);set(o.e1.g,(1-k)*.9+.12,.03);set(o.e2.g,k*.85,.03);set(o.lp.frequency,900+th*6200+rpm*.18,.05);set(o.eg.gain,on?(.17+th*.27):0,.05);set(o.wh,rpm*.62,.03);set(o.whg,on?(.006+.012*th)*k:0);set(o.wind.g,Math.min(.22,v*v/8464*.22));set(o.wf.frequency,400+v*11);set(o.wet,gal?.55:.05,.12);};
   o.tyre=(slip,kerb,grass,v)=>{if(!o.ready)return;set(o.sc.g,slip*1.1,.04);set(o.sc2.g,slip*.45,.04);set(o.sf.frequency,900+slip*380+v*3,.05);set(o.s2.frequency,1900+slip*700,.05);set(o.kerb.g,kerb*.5,.02);set(o.kg,kerb*.5,.02);set(o.kf,Math.max(12,v*1.4),.02);set(o.grs.g,grass*.4,.04);};
+  o.yagmur=v=>{if(o.ready)set(o.rain.g,v,.3);};
+  o.parca=k=>{if(!o.ready)return;for(let i=0;i<3+k*4;i++){const s=ac.createBufferSource();s.buffer=o.nz;s.playbackRate.value=.7+Math.random()*1.2;const f=fil('bandpass',900+Math.random()*3800,5+Math.random()*7);s.connect(f);const t0=ac.currentTime+Math.random()*.5;s.start(t0,Math.random());const v=ac.createGain();v.gain.setValueAtTime(0,t0);v.gain.linearRampToValueAtTime(.35*k,t0+.002);v.gain.exponentialRampToValueAtTime(.001,t0+.05+Math.random()*.14);f.connect(v).connect(o.bus);s.stop(t0+.25);}};
   o.cr=v=>{if(o.ready)set(o.crowd.g,v,.2);};
   o.rival=(i,rpm,g,pan,dop)=>{if(!o.ready)return;const l=o.riv[i];set(l.r,rpm/l.base*dop,.04);set(l.g,g,.05);set(l.p,pan,.05);set(l.f.frequency,700+g*7000,.05);};
   const env=(node,a,d,g)=>{const v=ac.createGain(),t=ac.currentTime;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+a);v.gain.exponentialRampToValueAtTime(.0008,t+a+d);node.connect(v).connect(o.bus);return t+a+d;};

@@ -89,8 +89,23 @@ export function buildTrack(){
       const cr=ax*bz-az*bx,la=Math.hypot(ax,az),lb=Math.hypot(bx,bz),lc=Math.hypot(LX[b]-LX[a],LZ[b]-LZ[a]);LK[i]=-2*cr/(la*lb*lc);}
     T.LK=smoothLoop(LK,3,1);
   }
+  /* zemin bölgeleri: kerb, boyalı kaçış, çakıl (sol/sağ) */
+  T.KL=new Uint8Array(n);T.KR=new Uint8Array(n);T.GL=new Float32Array(n);T.GR=new Float32Array(n);T.PL=new Uint8Array(n);T.PR=new Uint8Array(n);
+  const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
+  for(let i=0;i<n;i++){let l=0,r=0,gl=0,gr=0;for(let q=-9;q<=9;q++){const k=Ks[(i+q+n)%n];if(k>.0062)l=1;if(k<-.0062)r=1;}
+    for(let q=-22;q<=4;q++){const k=Ks[(i+q+n)%n];if(k>.009)r=1;if(k<-.009)l=1;}
+    for(let q=-34;q<=6;q++){const k=Ks[(i+q+n)%n];gr=Math.max(gr,ss(.007,.012,k));gl=Math.max(gl,ss(.007,.012,-k));}
+    T.KL[i]=l;T.KR[i]=r;T.GL[i]=gl;T.GR[i]=gr;}
+  for(let i=0;i<n;i++){T.PL[i]=T.GL[i]>.6&&WL[i]>HW+8?1:0;T.PR[i]=T.GR[i]>.6&&WR[i]>HW+8?1:0;}
+  /* düşey eğrilik: tepede hafifleme, çukurda bastırma */
+  {const c=new Float64Array(n);for(let i=0;i<n;i++)c[i]=(SL[(i+3)%n]-SL[(i-3+n)%n])/(6*ds);T.VC=smoothLoop(c,6,2);}
   T.speedProfile=(g,brk)=>{const V=new Float64Array(n);for(let i=0;i<n;i++){const k=Math.abs(T.LK[i])/g;V[i]=k<=.0040?92:Math.min(92,Math.sqrt(16/(k-.0038)),Math.sqrt(42/k));}
     for(let p=0;p<2;p++)for(let i=n-1;i>=0;i--){const v=V[(i+1)%n];V[i]=Math.min(V[i],Math.sqrt(v*v+2*(brk+.0035*v*v)*ds));}
+    return V;};
+  /* fizikten gelen tutunma ile hız profili. lat=A+B·v², fren=C+D·v² */
+  T.limitProfile=({A,B,C,D,vmax=94})=>{const V=new Float64Array(n),k=i=>Math.abs(T.LK[i]);
+    for(let i=0;i<n;i++){const q=k(i)-B;V[i]=q<=1e-5?vmax:Math.min(vmax,Math.sqrt(A/q));}
+    for(let p=0;p<2;p++)for(let i=n-1;i>=0;i--){const v=V[(i+1)%n],u=Math.min(1,v*v*k(i)/(A+B*v*v)),b=(C+D*v*v)*Math.sqrt(Math.max(.04,1-u*u*.92));V[i]=Math.min(V[i],Math.sqrt(v*v+2*b*ds));}
     return V;};
   return T;
 }
