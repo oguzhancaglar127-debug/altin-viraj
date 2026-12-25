@@ -34,7 +34,13 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 #gear{font:700 62px/1 var(--bas);width:70px;height:75px;display:grid;place-items:center;background:var(--tuf);color:var(--gece);border-radius:6px}
 #ers{height:12px;background:rgba(255,236,216,.14);margin-top:16px;border-radius:3px;overflow:hidden}#ers b{display:block;height:100%;width:100%;background:#4fd8c8}
 #ers.on b{background:#ffc163}#el{display:flex;justify-content:space-between;font-size:15px;margin-top:7px}
-#dur{position:absolute;left:24px;bottom:24px;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:8px}#dur svg{height:124px;display:block}#dur text{fill:var(--tuf);font-size:13px;font-weight:700}
+#sol{position:absolute;left:24px;bottom:24px;display:grid;gap:8px;width:236px}
+#hava{border-radius:8px;padding:9px 12px 11px;font-size:16px}#hava .s{display:flex;justify-content:space-between;align-items:baseline;gap:8px;line-height:1.35}#hvy{font-size:14px;color:#a9c9ff}
+#hvc{height:6px;margin:5px 0 8px;border-radius:3px;background:rgba(255,236,216,.14);overflow:hidden}#hvb{height:100%;width:0;background:#5b9dff}
+#hvl::before,.rw b{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;border:3px solid #ffd21a;margin-right:8px;vertical-align:-1px}#hvl.isl::before,.rw b.isl{border-color:#5b9dff}.rw b{flex:none;margin:0 0 0 -2px;width:10px;height:10px}.rw.me b{background:var(--gece)}
+#hvt{display:flex;align-items:center;gap:9px;margin-top:8px}#hvt.on{margin:8px -12px -11px;padding:7px 12px 8px;background:var(--v);color:var(--vy);border-radius:0 0 8px 8px}
+#pitsay{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);min-width:300px;padding:12px 26px 14px;border-radius:10px;background:var(--cam);text-align:center;font-size:19px}#pitsay b{display:block;font:700 92px/.92 var(--bas)}#pitsay.yesil{background:#18a14e;color:#fff}
+#dur{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:8px}#dur svg{height:124px;display:block}#dur text{fill:var(--tuf);font-size:13px;font-weight:700}
 #msg{position:absolute;left:50%;top:14%;transform:translateX(-50%);text-align:center;width:max-content;max-width:60vw}
 #msg div{display:inline-block;padding:8px 24px 9px;font:700 38px/1.05 var(--bas);border-radius:6px;background:var(--tuf);color:var(--gece);animation:in .3s cubic-bezier(.2,.9,.2,1)}
 #msg div.sari{background:#ffd23a;font-size:29px}#msg div.hot{background:var(--v);color:var(--vy)}#msg div.pur{background:#7a2fd0;color:#fff}
@@ -82,8 +88,8 @@ table{width:100%;border-collapse:collapse;font-size:17px;margin-bottom:20px}td{p
 #load{position:fixed;inset:0;display:grid;place-items:center;background:var(--gece);font:700 40px/1 var(--bas);transition:opacity .6s;z-index:9}
 @media(max-width:1000px){#keys,#kunye{display:none}}
 @media(max-width:1480px){#ipucu{flex-wrap:wrap;justify-content:center;width:390px;gap:9px 16px;bottom:24px}}
-@media(max-height:860px){#dur,#dash,#map{zoom:.86}#tower,#times{zoom:.88}#kutu{zoom:.90}}
-@media(max-height:760px){#dur,#dash,#map{zoom:.78}#tower,#times{zoom:.80}#kutu{zoom:.82}#keys{zoom:.9}#kunye{zoom:.86}#menu{padding-top:16px;padding-bottom:16px}}
+@media(max-height:860px){#sol,#dash,#map{zoom:.86}#tower,#times{zoom:.88}#kutu{zoom:.90}}
+@media(max-height:760px){#sol,#dash,#map{zoom:.78}#tower,#times{zoom:.80}#kutu{zoom:.82}#keys{zoom:.9}#kunye{zoom:.86}#menu{padding-top:16px;padding-bottom:16px}}
 @media(max-height:660px){#kutu{zoom:.70}#tower,#times{zoom:.70}#ipucu{zoom:.85}}
 @media(prefers-reduced-motion:reduce){#msg div{animation:none}.rw{transition:none}}
 </style></head><body>
@@ -94,8 +100,8 @@ table{width:100%;border-collapse:collapse;font-size:17px;margin-bottom:20px}td{p
  <div id="times" class="pn num"><div class="big"><span id="cur">0:00.0</span><span id="dl"></span></div><div><span>Son tur</span><span id="lst">–</span></div><div><span>En iyi</span><span id="bst">–</span></div></div>
  <canvas id="map" width="540" height="400"></canvas>
  <div id="dash"><div id="rpm"></div><div class="r"><div><div id="spd">0</div><small>km/sa</small></div><div id="gear">N</div></div><div id="ers"><b></b></div><div id="el"><span id="elt">Batarya</span><span class="num" id="elp">100%</span></div></div>
- <div id="dur" class="pn num"><svg viewBox="0 0 112 150"><rect id="dfl" x="27" y="8" width="28" height="9"/><rect id="dfr" x="57" y="8" width="28" height="9"/><path id="dgv" d="M52 20h8l5 34 9 12v34l-9 22H47l-9-22V66l9-12z"/><rect id="drw" x="34" y="130" width="44" height="10"/><rect id="t0" x="20" y="28" width="15" height="28" rx="4"/><rect id="t1" x="77" y="28" width="15" height="28" rx="4"/><rect id="t2" x="16" y="98" width="18" height="30" rx="4"/><rect id="t3" x="78" y="98" width="18" height="30" rx="4"/></svg><svg viewBox="0 0 44 150" style="margin-left:-2px"><text x="0" y="36" id="a0"></text><text x="0" y="54" id="a1"></text><text x="0" y="108" id="a2"></text><text x="0" y="126" id="a3"></text></svg></div>
- <div id="msg"></div><div id="warn" class="hide">Ters yön</div><div id="slip" style="opacity:0">Hava koridoru</div><div id="ipucu"></div>
+ <div id="sol"><div id="hava" class="pn num"><div class="s"><span id="hvp">Kuru yol</span><span id="hvy"></span></div><div id="hvc"><div id="hvb"></div></div><div id="hvl">Kuru lastik</div><div id="hvt"><kbd>E</kbd><span id="hvt2">Pite gir</span></div></div><div id="dur" class="pn num"><svg viewBox="0 0 112 150"><rect id="dfl" x="27" y="8" width="28" height="9"/><rect id="dfr" x="57" y="8" width="28" height="9"/><path id="dgv" d="M52 20h8l5 34 9 12v34l-9 22H47l-9-22V66l9-12z"/><rect id="drw" x="34" y="130" width="44" height="10"/><rect id="t0" x="20" y="28" width="15" height="28" rx="4"/><rect id="t1" x="77" y="28" width="15" height="28" rx="4"/><rect id="t2" x="16" y="98" width="18" height="30" rx="4"/><rect id="t3" x="78" y="98" width="18" height="30" rx="4"/></svg><svg viewBox="0 0 44 150" style="margin-left:-2px"><text x="0" y="36" id="a0"></text><text x="0" y="54" id="a1"></text><text x="0" y="108" id="a2"></text><text x="0" y="126" id="a3"></text></svg></div></div>
+ <div id="msg"></div><div id="warn" class="hide">Ters yön</div><div id="slip" style="opacity:0">Hava koridoru</div><div id="ipucu"></div><div id="pitsay" class="hide num"><b id="ps">0,0</b><span id="pn"></span></div>
  <div id="lights" class="hide"><b></b><b></b><b></b><b></b><b></b></div>
 </div>
 <div id="menu" class="scr"><div id="kutu"><h1>Altın Viraj</h1><p id="alt"></p>

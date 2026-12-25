@@ -2,6 +2,7 @@
 // three.js'e bağlı değil; oyuncu ve botlar aynı adımı kullanır.
 // Araç ekseni: +z ileri, +x sol, yaw arttıkça sola döner. Birimler SI.
 import {HW} from './track.js';
+import {lastikTut} from './hava.js';
 
 export const P={M:860,IZ:1320,IP:980,IR:210,G:9.81,H:.29,RW:.36,
   X:[.82,-.82,.79,-.79],Z:[1.72,1.72,-1.75,-1.75],
@@ -16,11 +17,11 @@ export const YUZEY=['yol','kerb','boya','çim','çakıl'];
 const MUS=[1,.95,.96,.50,.44],MUW=[.73,.50,.55,.30,.36],ROLL=[0,0,0,.26,.85];
 
 export function newState(){return{x:0,z:0,y:0,yaw:0,vx:0,vz:0,wr:0,v:0,vf:0,vl:0,idx:0,s:0,d:0,prog:0,slip:0,acc:0,lat:0,sl:0,
-  hv:0,hvv:0,pt:0,ptv:0,rl:0,rlv:0,st:0,steer:0,ers:1,boost:false,surf:'yol',bottom:0,tow:0,dirty:0,cut:0,
+  hv:0,hvv:0,pt:0,ptv:0,rl:0,rlv:0,st:0,steer:0,ers:1,boost:false,las:0,surf:'yol',bottom:0,tow:0,dirty:0,cut:0,
   w:[0,1,2,3].map(()=>({om:0,sx:0,sy:0,rho:0,N:2100,T:78,wear:0,srf:0,on:true,rot:0,lock:0,sv:0})),
   dmg:{fwL:0,fwR:0,rw:0,floor:0,pod:0,eng:0}};}
 
-export function yuzey(T,i,d){const L=d>0,a=Math.abs(d);if(a<HW-.1)return 0;const k=(L?T.KL:T.KR)[i];if(k&&a<HW+1.45)return 1;if(a<HW+.15)return 0;
+export function yuzey(T,i,d){const L=d>0,a=Math.abs(d);if(a<HW-.1||L&&T.PIT[i])return 0;const k=(L?T.KL:T.KR)[i];if(k&&a<HW+1.45)return 1;if(a<HW+.15)return 0;
   if((L?T.PL:T.PR)[i]&&a<HW+4.05)return 2;return(L?T.GL:T.GR)[i]>.6&&a>HW+2.2?4:3;}
 function yukseklik(srf,d,s){if(srf===1){const q=Math.abs(d)-HW;return(.006+.066*clamp((q+.12)/.8,0,1))+Math.sin(s*5.2)*.007;}if(srf===3)return Math.sin(s*1.9+d)*.011+Math.sin(s*3.3+d*2.1)*.008;if(srf===4)return-.03+Math.sin(s*2.7+d*3)*.014;return 0;}
 
@@ -34,7 +35,7 @@ export function step(c,ctl,a,dt,T,E){
   c.idx=tp.i;c.s=tp.s;c.d=tp.d;const i0=tp.i;
   const fx=Math.sin(c.yaw),fz=Math.cos(c.yaw),lx=fz,lz=-fx;
   const vf=c.vx*fx+c.vz*fz,vl=c.vx*lx+c.vz*lz,v=Math.hypot(vf,vl),av=Math.abs(vf);
-  const ta=Math.atan2(tp.tx,tp.tz),ry=wrap(c.yaw-ta),cr=Math.cos(ry),sr=Math.sin(ry),D=c.dmg,wet=E.wet;
+  const ta=Math.atan2(tp.tx,tp.tz),ry=wrap(c.yaw-ta),cr=Math.cos(ry),sr=Math.sin(ry),D=c.dmg,wet=E.wet,tut=lastikTut(c.las,wet),oran=tut/(1-.27*wet),las=c.las;
   c.slip=v>2?Math.atan2(vl,av):0;
   /* hava */
   const v2=v*v,cb=Math.max(.3,Math.cos(c.slip)),df=P.DF*v2*cb*cb*(1-.22*D.floor);
@@ -65,7 +66,7 @@ export function step(c,ctl,a,dt,T,E){
   for(let i=0;i<4;i++){const w=c.w[i],fr=i<2,x=P.X[i],z=P.Z[i],vxb=vf-c.wr*x,vyb=vl+c.wr*z;const C=fr?cd:1,S=fr?sd:0;
     const vlo=vxb*C+vyb*S,vla=-vxb*S+vyb*C,den=Math.max(Math.abs(vlo),3);
     if(!w.on){const f=.55*w.N*Math.min(1,v*2)/Math.max(v,.5);const Fx=-vxb*f,Fy=-vyb*f;sFx+=Fx;sFy+=Fy;Mz+=z*Fy-x*Fx;w.om=0;w.rho=0;w.sv=v;FX[i]=FY[i]=0;continue;}
-    const g=tutunma(w),mus=MUS[w.srf]*(1-wet)+MUW[w.srf]*wet,Fz=w.N,mu=P.MU*(fr?1:P.MUR)*mus*g*(1-.030*(Fz/3000-1));const cap=Math.max(0,mu*Fz);
+    const g=tutunma(w),mus=(MUS[w.srf]*(1-wet)+MUW[w.srf]*wet)*oran,Fz=w.N,mu=P.MU*(fr?1:P.MUR)*mus*g*(1-.030*(Fz/3000-1));const cap=Math.max(0,mu*Fz);
     const wide=mus<.7?1.5:1,sy=-vla/Math.max(Math.abs(vlo),2.5)/(P.AP[i]*wide),kd=den*P.KP*wide;
     const sx0=(w.om*P.RW-vlo)/kd,rho=Math.max(1e-4,Math.hypot(sx0,sy)),sec=cap*mf(rho)/rho;
     let Tq=0;if(!fr)Tq=Td/2+(i===2?-lsd:lsd);const latU=Math.min(.95,Math.abs(sy)),room=Math.sqrt(1-latU*latU*.9);
@@ -78,13 +79,13 @@ export function step(c,ctl,a,dt,T,E){
     if(ROLL[w.srf]&&v>.2)Fx-=Math.sign(vlo)*Math.min(ROLL[w.srf]*(.12+.88*clamp((v-6)/15,0,1))*Fz,Math.abs(vlo)*900);
     w.sx=(om*P.RW-vlo)/kd;w.sy=sy;w.rho=Math.hypot(w.sx,sy);const sv=w.sv=Math.hypot(om*P.RW-vlo,vla);w.lock=om*P.RW<vlo*.55&&vlo>5?1:0;c.lockN+=w.lock;
     // ısı ve aşınma
-    const pw=Math.min(m,cap)*Math.min(sv,14),dry=w.srf<3;w.T+=(pw*(dry?(fr?.00066:.00036):.0002)*(1-.35*wet)+Math.abs(vlo)*Fz*.0000125-(w.T-(wet?20:28))*(.045+.0014*v+wet*.03)-Math.max(0,w.T-102)*.10)*dt;w.wear=Math.min(1,w.wear+(pw*(fr?9.5e-8:5.5e-8)*(1+Math.max(0,w.T-108)*.03)*(1-.4*wet)+(w.lock?.0012*Math.min(1,v/40):0))*dt);
+    const pw=Math.min(m,cap)*Math.min(sv,14),dry=w.srf<3;w.T+=(pw*(dry?(fr?.00066:.00036):.0002)*(1-.35*wet)*(las?1.55-.55*wet:1)+Math.abs(vlo)*Fz*.0000125-(w.T-(28-8*wet))*(.045+.0014*v+wet*.03)-Math.max(0,w.T-102)*.10)*dt;w.wear=Math.min(1,w.wear+(pw*(fr?9.5e-8:5.5e-8)*(1+Math.max(0,w.T-108)*.03)*(1-.4*wet)*(las?3.2-2.2*wet:1)+(w.lock?.0012*Math.min(1,v/40):0))*dt);
     w.rot+=om*dt;const bx=Fx*C-Fy*S,by=Fx*S+Fy*C;sFx+=bx;sFy+=by;Mz+=z*by-x*bx;FX[i]=bx;FY[i]=by;}
   const grF=sFx;sFx-=drag*vf*v;sFy-=drag*1.9*vl*v;
   const sl=tp.slope*(fx*tp.tx+fz*tp.tz);c.sl=sl;const gx=-P.G*tp.slope*tp.tx,gz=-P.G*tp.slope*tp.tz;
   if(D.fwL!==D.fwR)Mz+=(D.fwL-D.fwR)*v2*.12;
   /* denge desteği: tutunmanın taşıyamayacağı savrulmayı sönümler */
-  if(a.esc>0&&v>8&&!ctl.hb){const lim=sN*P.MU*(wet?.73:1)*.98/P.M/v,ex=Math.abs(c.wr)-lim;if(ex>0)Mz-=Math.sign(c.wr)*ex*P.IZ*9*a.esc;const b=Math.abs(c.slip)-.07;if(b>0&&Math.sign(c.wr)===-Math.sign(c.slip))Mz-=c.wr*b*P.IZ*26*a.esc;}
+  if(a.esc>0&&v>8&&!ctl.hb){const lim=sN*P.MU*tut*.98/P.M/v,ex=Math.abs(c.wr)-lim;if(ex>0)Mz-=Math.sign(c.wr)*ex*P.IZ*9*a.esc;const b=Math.abs(c.slip)-.07;if(b>0&&Math.sign(c.wr)===-Math.sign(c.slip))Mz-=c.wr*b*P.IZ*26*a.esc;}
   Mz-=c.wr*P.IZ*.35;
   const ax=sFx/P.M,ay=sFy/P.M;c.acc=ax;c.lat=ay;
   c.vx+=(fx*ax+lx*ay+gx)*dt;c.vz+=(fz*ax+lz*ay+gz)*dt;c.wr+=Mz/P.IZ*dt;c.wr=clamp(c.wr,-7,7);
@@ -100,4 +101,4 @@ export function step(c,ctl,a,dt,T,E){
   c.tx=tp.tx;c.tz=tp.tz;c.tk=tp.k;c.wl=tp.wl;c.wr_=tp.wr;c.ry=ry;
 }
 /* aracın o anda taşıyabildiği yanal ivme (botlar kullanır) */
-export function latMax(c,E,v=c.v){const D=c.dmg,f=Math.min(1-.40*(D.fwL+D.fwR),1-.62*D.rw),g=(tutunma(c.w[0])+tutunma(c.w[1])+tutunma(c.w[2])+tutunma(c.w[3]))/4;return(15.9+.0035*v*v*(.3+.7*f)*(1-.22*D.floor))*(1-.27*E.wet)*g;}
+export function latMax(c,E,v=c.v){const D=c.dmg,f=Math.min(1-.40*(D.fwL+D.fwR),1-.62*D.rw),g=(tutunma(c.w[0])+tutunma(c.w[1])+tutunma(c.w[2])+tutunma(c.w[3]))/4;return(15.9+.0035*v*v*(.3+.7*f)*(1-.22*D.floor))*lastikTut(c.las,E.wet)*g;}

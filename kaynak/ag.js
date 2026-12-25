@@ -2,24 +2,25 @@
 // Odayı kuran "ev sahibi"dir: botları o sürer, herkesin konumunu ötekilere o dağıtır.
 import {Peer} from 'peerjs';
 import {PARCA} from './carpisma.js';
+import {havaPlan,planMi} from './hava.js';
 export const EN_COK=6,ARAC=12; // en çok oyuncu, pistteki en çok araç
 // yalnız adres bulma sunucuları; aktarma (TURN) yok, çok katı ağlarda bağlantı kurulamaz
 const PEER={debug:0,config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}};
-const ON='altin-viraj-1-',HARF='ABCDEFGHJKMNPQRSTUVWXYZ23456789',KOPUK=9000; // karışan harfler (I, L, O, 0, 1) yok
+const ON='altin-viraj-2-',HARF='ABCDEFGHJKMNPQRSTUVWXYZ23456789',KOPUK=9000; // karışan harfler (I, L, O, 0, 1) yok
 export const temizAd=s=>String(s??'').normalize('NFC').replace(/[^\p{L}\p{N} _.-]/gu,'').replace(/\s+/g,' ').trim().slice(0,12);
 export const temizKod=s=>{s=String(s??'');const m=s.match(/oda=([a-z0-9]+)/i);return(m?m[1]:s).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);};
 const karistir=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const sayi=(x,a,b)=>Number.isFinite(x)&&x>=a&&x<=b;
 const takimMi=t=>Number.isInteger(t)&&t>=0&&t<EN_COK,aracMi=t=>Number.isInteger(t)&&t>=0&&t<ARAC;
 // durum dizisinin içeriği: uzak.js
-export const durumMu=s=>Array.isArray(s)&&s.length===13&&s.every(v=>sayi(v,-1e5,1e5));
+export const durumMu=s=>Array.isArray(s)&&s.length===14&&s.every(v=>sayi(v,-1e5,1e5));
 const uclu=v=>Array.isArray(v)&&v.length===3&&v.every(q=>sayi(q,-500,500));
-// darbe (d), parça kopması (p), onarım (o): yalnız tanınan alanlar alınır
-export const olayAl=r=>{if(!r||typeof r!=='object'||!aracMi(r.ci))return null;if(r.k==='o')return{k:'o',ci:r.ci};
+// darbe (d), parça kopması (p), onarım (o), lastik değişimi (l): yalnız tanınan alanlar alınır
+export const olayAl=r=>{if(!r||typeof r!=='object'||!aracMi(r.ci))return null;if(r.k==='o')return{k:'o',ci:r.ci};if(r.k==='l')return{k:'l',ci:r.ci,v:r.v?1:0};
   const al=ks=>{const o={k:r.k,ci:r.ci};for(const k of ks){if(!sayi(r[k],-1e5,1e5))return null;o[k]=r[k];}return o;};
   if(r.k==='d')return al(['x','y','z','lx','lz','dv','nl','nf','vx','vz']);
   if(r.k==='p'&&PARCA.includes(r.p)&&Number.isInteger(r.idx)&&uclu(r.v)&&uclu(r.w)){const o=al(['yaw','x','y','z','idx']);return o&&{...o,p:r.p,v:r.v,w:r.w};}return null;};
-const AYAR={diff:[0,1,2],tur:[3,5,10],hava:[0,1],hasar:[0,1,2]};
+const AYAR={diff:[0,1,2],tur:[3,5,10],hava:[0,1,2],hasar:[0,1,2]};
 export const ayarAl=a=>{const o={diff:1,tur:3,hava:0,hasar:2};for(const k in AYAR)if(AYAR[k].includes(a?.[k]))o[k]=a[k];return o;};
 const bittiAl=m=>aracMi(m.id)&&sayi(m.sure,0,1e5)?{id:m.id,sure:m.sure,iyi:sayi(m.iyi,0,1e5)?m.iyi:null,eksik:sayi(m.eksik,0,99)?m.eksik|0:0}:null;
 
@@ -57,7 +58,8 @@ export function agKur(el){
     else if(m.t==='lobi'){if(o.yarista){o.yarista=false;yay();}}
     else if(m.t==='cik'){dus(c);c.close();}};
   A.basla=()=>{if(!A.ev())return;const kisiler=A.oyuncular,dolu=kisiler.map(o=>o.takim),bos=karistir([...Array(ARAC).keys()].filter(t=>!dolu.includes(t))).slice(0,A.botSay());
-    const y={id:++yno,grid:karistir([...dolu,...bos]),kim:kisiler.map(o=>({no:o.no,ad:o.ad,takim:o.takim})),son:.7+Math.random()*1.1,ayar:ayarAl(A.ayar)};for(const o of kisiler)o.yarista=true;yay();
+    const y={id:++yno,grid:karistir([...dolu,...bos]),kim:kisiler.map(o=>({no:o.no,ad:o.ad,takim:o.takim})),son:.7+Math.random()*1.1,ayar:ayarAl(A.ayar)};y.plan=havaPlan(y.ayar.hava,y.ayar.tur); // yağmurun saati herkeste aynı
+    for(const o of kisiler)o.yarista=true;yay();
     const uzun=Math.max(0,...[...hat.values()].map(h=>h.rtt/2));for(const h of hat.values())ver(h.c,{t:'basla',y,bekle:uzun-h.rtt/2});setTimeout(()=>{if(A.ev()){A.yid=y.id;el.basla(y);}},uzun);}; // herkeste aynı anda başlasın
 
   /* ---------- konuk ---------- */
@@ -71,7 +73,7 @@ export function agKur(el){
     else if(m.t==='oda'&&Array.isArray(m.oyuncular)){A.ben=m.sen;A.oyuncular=m.oyuncular.slice(0,EN_COK).filter(o=>o&&takimMi(o.takim)&&Number.isInteger(o.no)).map(o=>({no:o.no,ad:temizAd(o.ad)||'Oyuncu',takim:o.takim,yarista:!!o.yarista}));A.bot=sayi(m.bot,0,ARAC)?m.bot|0:0;A.ayar=ayarAl(m.ayar);el.oda();}
     else if(m.t==='basla'){const y=m.y;if(!y||!Array.isArray(y.grid)||!y.grid.length||!y.grid.every(aracMi)||new Set(y.grid).size!==y.grid.length||!Array.isArray(y.kim))return;
       const kim=y.kim.filter(o=>o&&takimMi(o.takim)&&y.grid.includes(o.takim)).map(o=>({no:o.no,ad:temizAd(o.ad)||'Oyuncu',takim:o.takim}));if(!kim.some(o=>o.no===A.ben))return;
-      setTimeout(()=>{if(!A.rol)return;A.yid=y.id;el.basla({grid:y.grid,kim,son:sayi(y.son,.2,4)?y.son:1,ayar:ayarAl(y.ayar)});},sayi(m.bekle,0,2000)?m.bekle:0);}
+      setTimeout(()=>{if(!A.rol)return;A.yid=y.id;const ayar=ayarAl(y.ayar);el.basla({grid:y.grid,kim,son:sayi(y.son,.2,4)?y.son:1,ayar,plan:planMi(y.plan)?y.plan:havaPlan(ayar.hava,ayar.tur)});},sayi(m.bekle,0,2000)?m.bekle:0);}
     else if(m.y!==A.yid&&['d','olay','bitti'].includes(m.t))return;
     else if(m.t==='d'&&Array.isArray(m.h)){for(const q of m.h)if(Array.isArray(q)&&aracMi(q[0])&&durumMu(q[1]))el.durum(q[0],q[1]);}
     else if(m.t==='olay'){const r=olayAl(m.r);if(r)el.olay(r);}

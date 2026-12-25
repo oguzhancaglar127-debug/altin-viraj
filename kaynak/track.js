@@ -66,7 +66,16 @@ export function buildTrack(){
   for(let i=0;i<n;i++){let kl=0,kr=0;for(let q=-6;q<=6;q++){const k=Ks[(i+q+n)%n];kl=Math.max(kl,k);kr=Math.max(kr,-k);}
     if(kl>0)WL[i]=Math.min(WL[i],.72/kl); if(kr>0)WR[i]=Math.min(WR[i],.72/kr);}
   WL=smoothLoop(WL,4,1);WR=smoothLoop(WR,4,1);
-  const T={n,L,ds,X,Y,Z,TX,TZ,K:Ks,SL,WL,WR,HW};
+  /* pit yolu: start düzlüğünün solunda. u, start çizgisine göre konum (metre, çizgiden önce eksi).
+     Giriş ve çıkış ağzında sol bariyer dışa açılır; arada pist duvarı pit duvarı olur. */
+  const WL0=WL.slice(),PIT=new Uint8Array(n),ys=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
+  const pit={gir:-400,gec:-325,agiz:-345,burun:-235,lim0:-188,lim1:126,burun2:150,agiz2:246,cik:232,serit:16,genis:21,kutuD:20.6,hiz:27.8,kutu:[0,1,2,3,4,5].map(k=>-136.6+46.9*k)};
+  const uu=i=>{const s=i*ds;return s>L/2?s-L:s;};
+  // pit yolunun dış kenarı; bina önünde garaj hizası
+  pit.dis=(u,w)=>u<pit.burun?w+(pit.genis-w)*ys(pit.agiz,-272,u):u>pit.burun2?w+(pit.genis-w)*(1-ys(178,pit.agiz2,u)):pit.genis+4.9*ys(-215,-163,u)*(1-ys(123,146,u));
+  for(let i=0;i<n;i++){const u=uu(i);if(u>pit.agiz&&u<pit.burun||u>pit.burun2&&u<pit.agiz2){PIT[i]=1;WL[i]=pit.dis(u,WL0[i]);}}
+  const T={n,L,ds,X,Y,Z,TX,TZ,K:Ks,SL,WL,WR,WL0,PIT,pit,HW};
+  T.u=s=>{s=((s%L)+L)%L;return s>L/2?s-L:s;};
   T.idx=s=>((Math.floor(s/ds)%n)+n)%n;
   T.at=(s,o={})=>{ let u=s/ds; u=((u%n)+n)%n; const i=Math.floor(u)%n,k=(i+1)%n,f=u-Math.floor(u),l=(A)=>A[i]+(A[k]-A[i])*f;
     o.x=l(X);o.y=l(Y);o.z=l(Z);o.tx=l(TX);o.tz=l(TZ);const q=Math.hypot(o.tx,o.tz);o.tx/=q;o.tz/=q;o.k=l(Ks);o.slope=l(SL);o.wl=l(WL);o.wr=l(WR);o.line=T.LINE?l(T.LINE):0;o.i=i;return o;};

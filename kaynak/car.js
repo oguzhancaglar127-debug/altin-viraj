@@ -208,7 +208,7 @@ function build(q=0){
       parts.push(solid(new THREE.CylinderGeometry(.028,.032,.05,6).rotateZ(Math.PI/2).translate(s*(h*.8+.05),0,0),s>0?'#c42020':'#2050c4'));
       const lip=new THREE.TorusGeometry(.224,.007,q?3:6,SG);lip.rotateY(Math.PI/2);lip.translate(s*h*.88,0,0);parts.push(solid(lip,'#aab0ba'));
     }
-    const g=mergeGeometries(parts);g.computeBoundingSphere();return g;};
+    const g=mergeGeometries(parts);g.setAttribute('aY',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(cl==='#ffd21a'?0:1),1));g.computeBoundingSphere();return g;};
   const fl=t=>({y:.905+.02*t*t,z:-2.47,c:.19,a:.72,th:.024});const decG=mergeGeometries([wingDecal(.475,fl,0),wingDecal(.475,fl,1)]);
   const br=[1,-1].map(s=>new THREE.RingGeometry(.075,.185,30).rotateY(s*Math.PI/2).translate(s*.095,0,0)),brG=mergeGeometries(br);
   const flG=new THREE.ConeGeometry(.055,.55,12,1,true).rotateX(-Math.PI/2).translate(0,.43,-2.74);
@@ -221,15 +221,14 @@ function build(q=0){
   shared[0]={bodyG,darkG,parts,decG,brG,flG,fw:wheel(.30),rw:wheel(.40),fww:wheel(.30,'#2f86ff'),rww:wheel(.40,'#2f86ff'),ao,
     darkM:(ez=>{const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.40,metalness:.35});m.userData.k='dk';m.onBeforeCompile=s=>{ezUygula(s,ez);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vO;').replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;');
       s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vO;float cw;').replace('#include <color_fragment>',`#include <color_fragment>\n{vec2 p=vec2(vO.x+vO.y*.6,vO.z+vO.y*.6)*46.;float w=fwidth(p.x)+fwidth(p.y);vec2 i=floor(p);float k=mod(i.x+i.y,2.);vec2 f=fract(p);float t=mix(sin(f.x*3.14),sin(f.y*3.14),k);cw=mix(t,.62,clamp(w*1.3,0.,1.));diffuseColor.rgb*=.55+cw*1.0;}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(.58,.26,cw);');};return m;}),
-    wheelM:(()=>{const m=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.62,metalness:.12});m.userData.k='wh';m.onBeforeCompile=s=>{s.uniforms.uYas=YAS;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vO;').replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;');
-      s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vO;float tr;uniform float uYas;float h1(float n){return fract(sin(n*91.7)*4375.5);}').replace('#include <color_fragment>',`#include <color_fragment>\n{float R=length(vO.yz);tr=smoothstep(.340,.356,R);float g=h1(floor(vO.x*190.))*.6+h1(floor(vO.x*63.)+7.)*.4;float gr=smoothstep(.15,1.,g);float an=atan(vO.z,vO.y);float ch=smoothstep(.36,.46,abs(fract((an*2.8648+abs(vO.x)*9.))-.5))+smoothstep(.010,.004,abs(abs(vO.x)-.045));gr*=mix(1.,1.-.9*clamp(ch,0.,1.),uYas);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.040,.038,.037)*(.7+gr*.75),tr);
+    wheelM:(()=>{const m=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.62,metalness:.12});m.userData.k='wh';m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aY;varying float uYas;varying vec3 vO;').replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;uYas=aY;');
+      s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vO;float tr;varying float uYas;float h1(float n){return fract(sin(n*91.7)*4375.5);}').replace('#include <color_fragment>',`#include <color_fragment>\n{float R=length(vO.yz);tr=smoothstep(.340,.356,R);float g=h1(floor(vO.x*190.))*.6+h1(floor(vO.x*63.)+7.)*.4;float gr=smoothstep(.15,1.,g);float an=atan(vO.z,vO.y);float ch=smoothstep(.36,.46,abs(fract((an*2.8648+abs(vO.x)*9.))-.5))+smoothstep(.010,.004,abs(abs(vO.x)-.045));gr*=mix(1.,1.-.9*clamp(ch,0.,1.),uYas);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.040,.038,.037)*(.7+gr*.75),tr);
         float sd=smoothstep(.236,.24,R)*(1.-smoothstep(.335,.34,R));diffuseColor.rgb+=sd*.010*(1.+sin(R*900.)*.4);}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.78,tr);');};return m;})(),
     aoM:new THREE.MeshBasicMaterial({map:ao,color:0,transparent:true,opacity:.62,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),
     aoG:new THREE.PlaneGeometry(2.7,6.6).rotateX(-Math.PI/2)};
 }
 // araç pikselleri alfaya 0 yazar; hareket bulanıklığı onları net bırakır
 function maskMat(m){if(m.userData.mk||m.blending===THREE.AdditiveBlending||m.transparent)return;const f=m.onBeforeCompile,k=(m.userData.k||'')+f.toString()+m.type;m.userData.mk=1;m.userData.k=k+'mask';m.onBeforeCompile=(s,r)=>{f.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a=0.;');};if(!m.isMeshStandardMaterial)m.customProgramCacheKey=()=>'mb'+k;}
-export const YAS={value:0};
 export function makeCar(t,k=0){
   if(!shared[0]){build(0);build(1);}const S=shared[0],F=shared[1],tm=k?{...t,...IKINCI[t.i]}:t;
   const root=new THREE.Group(),body=new THREE.Group(),far=new THREE.Group();root.add(body,far);far.visible=false;const ez=ezilme();
