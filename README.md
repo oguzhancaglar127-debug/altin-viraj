@@ -1,8 +1,8 @@
 # Altın Viraj
 
-Tarayıcıda çalışan, tek HTML dosyalık 3D yarış oyunu. Kodu Claude Opus 5.6 yazdı, [Pixagor AI](https://www.youtube.com/@pixagorai) kanalında denendi.
+Kapadokya'da geçen, tarayıcıda çalışan, tek HTML dosyalık 3D yarış oyunu. Kodu Claude Opus 5.6 yazdı, [Pixagor AI](https://www.youtube.com/@pixagorai) kanalında denendi.
 
-11 rakip, hasar, yağmur, tekrar izleme, serbest sürüş ve arkadaşlarla online yarış. Oyun motoru, hazır 3D model, doku ya da ses dosyası yok: çizim için Three.js, online yarışta bağlantı için PeerJS kullanılıyor, kalanı koddan çıkıyor. Takım, pilot ve sponsor adları uydurmadır.
+11 rakip, hasar, yağmur, tekrar izleme, serbest sürüş ve arkadaşlarla online yarış. Oyun motoru, hazır 3D model, doku ya da ses dosyası yok: çizim için Three.js, online yarışta bağlantı için PeerJS kullanılıyor, kalanı koddan çıkıyor. Peribacaları, Erciyes, kaya kalesi ve 127 sıcak hava balonu da kodla çiziliyor. Pist, araba, takım, pilot ve sponsor adları uydurmadır.
 
 ## Oyna
 
@@ -21,6 +21,17 @@ Tarayıcıda çalışan, tek HTML dosyalık 3D yarış oyunu. Kodu Claude Opus 5
 | M | Ses |
 
 Bilgisayar oyunudur, oyun koluyla da oynanır. Telefondan açanı `mobil.html` karşılar.
+
+## Arabalar
+
+| Araba | Takım | Pilot | Takım arkadaşı |
+|---|---|---|---|
+| Duygu (pembe) | Gönül Racing | Mira Günışık | Neşe, Ela Çağlayan |
+| Ateş (kırmızı) | Kızılçukur Racing | Aras Kıvanç | Alev, Rüya Demirsoy |
+| Poyraz (turkuaz) | Erciyes Motor | Kaan Yücedağ | Bora, Luka Marenzi |
+| Gece (siyah, fıstık yeşili) | Obsidyen Works | Nova Karan | Yıldız, Kaito Arashima |
+| Deniz (beyaz, mavi) | Irmak Aero | Derin Alaca | Nehir, Lasse Fjordal |
+| Güneş (sarı) | Günebakan GP | Umut Sarıbey | Şafak, Mateo Solarez |
 
 ## Arkadaşlarla yarış
 
@@ -49,6 +60,7 @@ Oyunun kendi sunucusu yok. Oyuncular birbirini [PeerJS](https://peerjs.com)'in �
 | `kaynak/uzak.js` | Öteki oyuncuların araçları |
 | `kaynak/track.js` | Pist |
 | `kaynak/world.js` | Çevre, ışık, tribünler |
+| `kaynak/kapadokya.js` | Peribacaları, balonlar, kale, kaya tüneli, taş evler |
 | `kaynak/car.js` | Araçlar ve takımlar |
 | `kaynak/boru.js` | Görüntü efektleri |
 | `kaynak/fx.js` | Kıvılcım, duman, lastik izi |
@@ -56,10 +68,12 @@ Oyunun kendi sunucusu yok. Oyuncular birbirini [PeerJS](https://peerjs.com)'in �
 | `kaynak/yagmur.js` | Yağmur |
 | `kaynak/tekrar.js` | Yarış tekrarı |
 | `kaynak/audio.js` | Motor ve ortam sesi |
-| `mobil.html` | Telefondan girenlere gösterilen sayfa |
+| `kaynak/sayfa.html` | Menü ve yarış ekranı |
+| `kaynak/yazi/` | Yazı tipleri |
+| `kaynak/mobil.html` | Telefondan girenlere gösterilen sayfa |
 
 Derlemek için: `npm install && npm run derle`
 
 ## Lisans
 
-MIT. [Three.js](https://threejs.org) ve [PeerJS](https://peerjs.com) de MIT lisanslıdır.
+MIT. [Three.js](https://threejs.org) ve [PeerJS](https://peerjs.com) de MIT lisanslıdır. Yazı tipleri [Big Shoulders](https://github.com/xotypeco/big_shoulders) ve [Instrument Sans](https://github.com/Instrument/instrument-sans), SIL Open Font License 1.1 ile dağıtılır; lisans metinleri `kaynak/yazi/` içindedir.
