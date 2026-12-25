@@ -2,7 +2,7 @@
 
 Kapadokya'da geçen, tarayıcıda çalışan, tek HTML dosyalık 3D yarış oyunu. Kodu Claude Opus 5.6 yazdı, [Pixagor AI](https://www.youtube.com/@pixagorai) kanalında denendi.
 
-11 rakip, hasar, yağmur, tekrar izleme, serbest sürüş ve arkadaşlarla online yarış. Oyun motoru, hazır 3D model, doku ya da ses dosyası yok: çizim için Three.js, online yarışta bağlantı için PeerJS kullanılıyor, kalanı koddan çıkıyor. Peribacaları, Erciyes, kaya kalesi ve 127 sıcak hava balonu da kodla çiziliyor. Pist, araba, takım, pilot ve sponsor adları uydurmadır.
+11 rakip, hasar, pit stop, yarış ortasında başlayan yağmur, tekrar izleme, serbest sürüş ve arkadaşlarla online yarış. Oyun motoru, hazır 3D model, doku ya da ses dosyası yok: çizim için Three.js, online yarışta bağlantı için PeerJS kullanılıyor, kalanı koddan çıkıyor. Peribacaları, Erciyes, kaya kalesi ve 127 sıcak hava balonu da kodla çiziliyor. Pist, araba, takım, pilot ve sponsor adları uydurmadır.
 
 ## Oyna
 
@@ -15,12 +15,17 @@ Kapadokya'da geçen, tarayıcıda çalışan, tek HTML dosyalık 3D yarış oyun
 | Ok tuşları / WASD | Sür |
 | Boşluk | El freni, drift |
 | Shift | Batarya |
+| E | Pite gir, lastik seç |
 | C | Kamera |
-| R | Piste dön, tamir |
+| R | Piste dön |
 | P | Duraklat |
 | M | Ses |
 
-Bilgisayar oyunudur, oyun koluyla da oynanır. Telefondan açanı `mobil.html` karşılar.
+## Pit ve yağmur
+
+Menüde Hava için "Değişken"i seçersen yağmur yarışın ortasında başlar. Yol yavaş yavaş ıslanır, kuru lastik kaymaya başlar. E tuşu pit çağırır: önce önerilen lastiği, bir daha basınca ötekini seçer, üçüncüde iptal eder. Araç pit yolunda kendi gider, yeşil yanınca gaza basarsın. Rakipler de kendi kararını verir, kimi erken girer, kimi bir tur daha bekler. Pit yaklaşık 16 saniye kaybettirir. Hasar "Gerçekçi" iken kırılan kanat da yalnız pitte değişir.
+
+Bilgisayar oyunudur, oyun koluyla da oynanır (pit için Y ya da üçgen). Telefondan açanı `mobil.html` karşılar.
 
 ## Arabalar
 
@@ -56,6 +61,9 @@ Oyunun kendi sunucusu yok. Oyuncular birbirini [PeerJS](https://peerjs.com)'in �
 | `kaynak/carpisma.js` | Çarpışma ve hasar |
 | `kaynak/pilot.js` | Yapay pilotlar ve sürüş yardımı |
 | `kaynak/yaris.js` | Yarış simülasyonu |
+| `kaynak/hava.js` | Yağmurun saati, yolun ıslanması, lastik tutuşu |
+| `kaynak/pit.js` | Pit yolu, lastik değişimi, rakiplerin pit kararı |
+| `kaynak/ekip.js` | Pit ekibi |
 | `kaynak/ag.js` | Davet kodlu oda, oyuncular arası bağlantı |
 | `kaynak/uzak.js` | Öteki oyuncuların araçları |
 | `kaynak/track.js` | Pist |
@@ -65,7 +73,7 @@ Oyunun kendi sunucusu yok. Oyuncular birbirini [PeerJS](https://peerjs.com)'in �
 | `kaynak/boru.js` | Görüntü efektleri |
 | `kaynak/fx.js` | Kıvılcım, duman, lastik izi |
 | `kaynak/enkaz.js` | Kopan parçalar |
-| `kaynak/yagmur.js` | Yağmur |
+| `kaynak/yagmur.js` | Yağmur damlaları |
 | `kaynak/tekrar.js` | Yarış tekrarı |
 | `kaynak/audio.js` | Motor ve ortam sesi |
 | `kaynak/sayfa.html` | Menü ve yarış ekranı |
