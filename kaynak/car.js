@@ -2,18 +2,20 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 // Tamamı uydurma takımlar ve pilotlar
+/* ad: arabanın adı (gövdede, arka kanatta ve sıralamada yazar), name: takım, drv: pilot. Hepsi uydurma. */
 export const TEAMS=[
-  {name:'Tulparis Racing', code:'TLP', drv:'Deniz Korvelli', abbr:'KVL', no:'56', a:'#e8431f', b:'#fff3e2', c:'#1b1230', sp:'KIVILCIM', sp2:'orbita', style:0},
-  {name:'Solenza GP', code:'SLZ', drv:'Marek Oduvarro', abbr:'ODU', no:'12', a:'#0d8f86', b:'#f4d03a', c:'#062b33', sp:'MERCANTA', sp2:'nivo', style:1},
-  {name:'Obsidra Works', code:'OBS', drv:'Ines Karvallo', abbr:'KRV', no:'31', a:'#15161c', b:'#c9f23c', c:'#4b4f5e', sp:'VOLTERA9', sp2:'hexon', style:2},
-  {name:'Norvika Aero', code:'NRV', drv:'Lasse Brennholt', abbr:'BRN', no:'8', a:'#eef2f6', b:'#2457ff', c:'#101a3d', sp:'KUTUPSAL', sp2:'fjelda', style:0},
-  {name:'Meridyan Motor', code:'MRD', drv:'Theo Akıncel', abbr:'AKC', no:'47', a:'#5b21c9', b:'#ff7ac2', c:'#180a3a', sp:'ALTIGEN', sp2:'pulsar.x', style:1},
-  {name:'Vantora Squadra', code:'VNT', drv:'Rio Lindquarz', abbr:'LND', no:'73', a:'#f2a900', b:'#16181d', c:'#7a2b00', sp:'KEHRİBARİ', sp2:'dromo', style:2},
-];
-// takımların ikinci pilotları
-export const IKINCI=[{drv:'Selin Aktaran',abbr:'AKT',no:'65'},{drv:'Pavel Ristomer',abbr:'RIS',no:'21'},{drv:'Kaito Venzaro',abbr:'VNZ',no:'13'},{drv:'Mira Solheimar',abbr:'SLH',no:'80'},{drv:'Bruno Castegni',abbr:'CST',no:'74'},{drv:'Aylin Demirsoya',abbr:'DMR',no:'37'}];
+  {ad:'Duygu',  name:'Gönül Racing',      drv:'Mira Günışık',   no:'14', a:'#ff2e8f', b:'#fff0f7', c:'#5c0a3a', sp2:'peri balon', style:0},
+  {ad:'Ateş',   name:'Kızılçukur Racing', drv:'Aras Kıvanç',    no:'56', a:'#d8210f', b:'#fff3e2', c:'#2a0d10', sp2:'kıvılcım',   style:1},
+  {ad:'Poyraz', name:'Erciyes Motor',     drv:'Kaan Yücedağ',   no:'8',  a:'#0b8f8c', b:'#f6ead0', c:'#052a33', sp2:'turkuaz',    style:0},
+  {ad:'Gece',   name:'Obsidyen Works',    drv:'Nova Karan',     no:'31', a:'#15161c', b:'#c9f23c', c:'#4b4f5e', sp2:'gecekuşu',   style:2},
+  {ad:'Deniz',  name:'Irmak Aero',        drv:'Derin Alaca',    no:'27', a:'#eef2f6', b:'#2457ff', c:'#101a3d', sp2:'güvercin',   style:0},
+  {ad:'Güneş',  name:'Günebakan GP',      drv:'Umut Sarıbey',   no:'73', a:'#f2a900', b:'#16181d', c:'#7a2b00', sp2:'sarı vadi',  style:2}];
+export const IKINCI=[{ad:'Neşe',drv:'Ela Çağlayan',no:'22'},{ad:'Alev',drv:'Rüya Demirsoy',no:'65'},{ad:'Bora',drv:'Luka Marenzi',no:'13'},{ad:'Yıldız',drv:'Kaito Arashima',no:'80'},{ad:'Nehir',drv:'Lasse Fjordal',no:'37'},{ad:'Şafak',drv:'Mateo Solarez',no:'21'}];
+/* menü rengi: gövde rengi koyuysa ikinci renk */
+export const VURGU=['#ff2e8f','#e8321c','#0b8582','#c9f23c','#2f66f5','#f2a900'];
+export const buyuk=s=>s.toLocaleUpperCase('tr');
 const Z0=-2.6,Z1=3.0,YM=1.15,LEN=Z1-Z0;
-const FONT='"Avenir Next Condensed","Arial Narrow","Roboto Condensed",Arial,sans-serif';
+const FONT='"Avenir Next Condensed","Altin Baslik","Arial Narrow","Roboto Condensed",Arial,sans-serif';
 
 function livery(t,Q=1){
   const W=2048,H=1024,cv=document.createElement('canvas');cv.width=W*Q;cv.height=H*Q;const g=cv.getContext('2d');g.scale(Q,Q);
@@ -42,7 +44,7 @@ function livery(t,Q=1){
     const txt=(s,z,y,h,c,ol,wt=800,max=9)=>{g.save();g.translate(X(z),Y(y));g.font=`italic ${wt} ${h/YM*hh}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';
       const m=max/LEN*W;if(ol){g.lineJoin='round';g.strokeStyle=ol;g.lineWidth=9;g.strokeText(s,0,0,m);}g.fillStyle=c;g.fillText(s,0,0,m);g.restore();};
     const lt=lum(t.a)>.55, ink=lt?t.c:'#ffffff';
-    txt(t.sp,-.22,.40,.17,ink,lt?'rgba(255,255,255,.5)':t.c,900,1.25);
+    txt(buyuk(t.ad),-.22,.40,.18,ink,lt?'rgba(255,255,255,.5)':t.c,900,1.25);
     txt(t.no,-.98,.66,.24,ink,t.c,900,.6);
     txt(t.sp2,1.05,.47,.12,ink,null,800,.6);
     txt(t.no,2.02,.33,.13,ink,t.c,900,.4);
@@ -97,7 +99,7 @@ function wingDecal(hs,fn,alt){const pr=alt?[[1,0],[.7,-.05],[.35,-.12],[.12,-.2]
   for(let i=0;i<nx;i++)for(let j=0;j<3;j++){const a=i*4+j,b=a+1,c=a+4,d=c+1;I.push(a,c,b,b,c,d);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();return g;}
 function wingText(t){const cv=document.createElement('canvas');cv.width=1024;cv.height=160;const g=cv.getContext('2d');g.fillStyle=t.b;g.fillRect(0,0,1024,160);g.fillStyle=t.a;for(const s of[0,1]){const x=s?884:0;g.beginPath();g.moveTo(x+(s?40:0),160);g.lineTo(x+(s?84:0),0);g.lineTo(x+140,0);g.lineTo(x+(s?140:96),160);g.fill();}
-  g.font=`italic 900 132px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=lum(t.b)>.5?t.c:'#fff';if(t.style===2&&lum(t.c)>.25)g.fillStyle='#101114';g.fillText(t.sp,512,86,700);const x=new THREE.CanvasTexture(cv);x.colorSpace=THREE.SRGBColorSpace;x.anisotropy=8;return x;}
+  g.font=`italic 900 132px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=lum(t.b)>.5?t.c:'#fff';if(t.style===2&&lum(t.c)>.25)g.fillStyle='#101114';g.fillText(buyuk(t.ad),512,86,700);const x=new THREE.CanvasTexture(cv);x.colorSpace=THREE.SRGBColorSpace;x.anisotropy=8;return x;}
 export const REFL={uCube:{value:null}};
 /* ezilme: araca özgü en çok 4 darbe noktası, köşe gölgelendiricisinde gövdeyi içeri iter */
 const EZ=4;export const ezilme=()=>({uDn:{value:[...Array(EZ)].map(()=>new THREE.Vector4())},uDv:{value:[...Array(EZ)].map(()=>new THREE.Vector3())},n:0});

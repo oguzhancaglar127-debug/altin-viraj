@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Altın Viraj bilgisayarda oynanıyor</title><meta name="theme-color" content="#1b0e18">
+<style>
+/*__YAZI__*/
+*{box-sizing:border-box;margin:0}body{min-height:100svh;background:#1b0e18;color:#fff3e2;font-family:"Altin Metin",system-ui,Arial,sans-serif;display:flex;flex-direction:column}
+img{display:block;width:100%;height:50svh;object-fit:cover}
+main{padding:24px 24px calc(28px + env(safe-area-inset-bottom));max-width:560px;width:100%;margin:0 auto}
+h1{font:700 68px/.9 "Altin Baslik","Arial Narrow",sans-serif;letter-spacing:-.01em}
+p{font-size:19px;line-height:1.42;margin:14px 0 22px}
+button,a{display:block;width:100%;font:inherit;font-size:19px;font-weight:700;text-align:center;text-decoration:none;border:0;border-radius:8px;padding:17px;margin-top:10px;color:#fff3e2;background:rgba(255,236,216,.12)}
+button{background:#ff2e8f;color:#fff}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style></head><body>
+<img src="oyun.jpg" alt="Pembe Duygu arabası Kapadokya'daki pistte, arkasında balonlar">
+<main><h1>Altın Viraj</h1>
+<p>Bu oyun bilgisayarda, klavyeyle oynanıyor. Linki kendine gönder, bilgisayardan aç.</p>
+<button id="k" type="button">Linki kopyala</button>
+<a href="https://www.youtube.com/@pixagorai">Nasıl yapıldığını YouTube'da izle</a></main>
+<script>
+const b=document.getElementById('k'),oda=(new URLSearchParams(location.search).get('oda')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5),u=new URL('./',location.href).href+(oda?'?oda='+oda:'');
+if(oda)document.querySelector('p').textContent=`Arkadaşın seni yarışa çağırıyor, davet kodu ${oda}. Oyun bilgisayarda oynanıyor, linki kendine gönder ve bilgisayardan aç.`;
+b.onclick=async()=>{try{if(navigator.share){await navigator.share({title:'Altın Viraj',url:u});return;}await navigator.clipboard.writeText(u);b.textContent='Kopyalandı';}catch(e){if(e.name!=='AbortError')prompt('Linki kopyala:',u);}};
+if(navigator.share)b.textContent='Linki kendine gönder';
+</script></body></html>

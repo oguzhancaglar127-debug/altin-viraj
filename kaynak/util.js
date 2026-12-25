@@ -11,12 +11,12 @@ export function ctex(c,rep=true,srgb=true,an=8){const t=new THREE.CanvasTexture(
 export function pix(n,f,srgb=true){const[c,g]=canvas(n,n),d=g.createImageData(n,n);let k=0;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const q=f(x,y);d.data[k++]=q[0];d.data[k++]=q[1];d.data[k++]=q[2];d.data[k++]=255;}g.putImageData(d,0,0);return ctex(c,true,srgb);}
 export function normalFrom(n,hf,s){const H=new Float32Array(n*n);for(let y=0;y<n;y++)for(let x=0;x<n;x++)H[y*n+x]=hf(x,y);const at=(x,y)=>H[((y+n)%n)*n+(x+n)%n];
   return pix(n,(x,y)=>{const dx=(at(x-1,y)-at(x+1,y))*s,dy=(at(x,y-1)-at(x,y+1))*s,l=Math.hypot(dx,dy,1);return[(dx/l*.5+.5)*255,(-dy/l*.5+.5)*255,(1/l*.5+.5)*255];},false);}
-export const FONT='"Avenir Next Condensed","Arial Narrow","Roboto Condensed",Arial,sans-serif';
+export const FONT='"Avenir Next Condensed","Altin Baslik","Arial Narrow","Roboto Condensed",Arial,sans-serif';
 export const SKY_GLSL=`
 const vec3 SUN=vec3(0.9302,0.3351,0.1500);
 vec3 skyGrad(vec3 d){
   float s=max(dot(d,SUN),0.),h=clamp(d.y,0.,1.);
-  vec3 zen=vec3(.085,.20,.46),mid=vec3(.30,.44,.64),hor=mix(vec3(.60,.50,.55),vec3(1.12,.66,.36),pow(s*.5+.5*(dot(d,SUN)*.5+.5),2.2));
+  vec3 zen=vec3(.085,.20,.46),mid=vec3(.38,.44,.62),hor=mix(vec3(.76,.51,.52),vec3(1.14,.67,.38),pow(s*.5+.5*(dot(d,SUN)*.5+.5),2.2));
   vec3 c=mix(hor,mid,smoothstep(0.,.26,h));c=mix(c,zen,smoothstep(.16,.85,h));
   c+=vec3(1.,.55,.22)*(pow(s,7.)*.28+pow(s,48.)*.55)+vec3(1.,.8,.55)*pow(s,420.)*1.6;
   return c;}
